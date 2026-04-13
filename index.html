@@ -1,411 +1,266 @@
-import React, { useState } from 'react';
-import { 
-  HelpCircle, ThumbsUp, ThumbsDown, Lightbulb, MessageSquare, 
-  BookOpen, Heart, ShieldCheck, Info, FileText, Newspaper, 
-  Zap, AlertCircle, Search, ArrowRight
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동물원 토론: 더 깊은 질문과 탄탄한 근거</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Nanum Gothic', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .animate-fade { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .pro-card { border-left: 6px solid #3b82f6; }
+        .con-card { border-left: 6px solid #ef4444; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 leading-relaxed">
 
-const App = () => {
-  const [activeTab, setActiveTab] = useState('intro');
-  const [selectedItem, setSelectedItem] = useState(null);
-
-  // 찬성 의견 (보강됨)
-  const proArguments = [
-    {
-      id: 'p1',
-      icon: <BookOpen className="text-blue-500" />,
-      title: "현대판 '노아의 방주'",
-      desc: "멸종 위기 동물을 보호하고 종을 번식시켜 자연으로 돌려보내는 기지 역할을 해요.",
-      detail: "우리나라의 '따오기'나 '반달가슴곰'도 동물원과 복원센터의 노력 덕분에 다시 자연으로 돌아갈 수 있었어요."
-    },
-    {
-      id: 'p2',
-      icon: <HelpCircle className="text-blue-500" />,
-      title: "생생한 교육의 장",
-      desc: "책으로만 보던 생명체를 직접 보며 생태계의 신비로움을 느끼고 감수성을 길러요.",
-      detail: "동물을 직접 보고 사랑하는 마음이 생겨야, 나중에 환경 보호에 앞장서는 어른이 될 수 있어요."
-    },
-    {
-      id: 'p3',
-      icon: <Zap className="text-blue-500" />,
-      title: "동물 행동 및 의학 연구",
-      desc: "동물의 질병을 연구하고 치료법을 개발하여 야생 동물의 생존율을 높이는 데 기여해요.",
-      detail: "야생에서는 관찰하기 힘든 동물의 임신, 출산, 질병 과정을 연구해 야생 동물을 돕는 데이터로 써요."
-    }
-  ];
-
-  // 반대 의견 (보강됨)
-  const conArguments = [
-    {
-      id: 'c1',
-      icon: <ShieldCheck className="text-red-500" />,
-      title: "동물권과 자유의 박탈",
-      desc: "동물은 인간의 구경거리가 아니며, 타고난 본능대로 넓은 곳에서 살 권리가 있어요.",
-      detail: "사자는 하루에 수십 킬로미터를 이동하지만, 동물원에서는 하루 종일 좁은 철창 안에 갇혀 지내야 해요."
-    },
-    {
-      id: 'c2',
-      icon: <AlertCircle className="text-red-500" />,
-      title: "정신적 고통과 이상 행동",
-      desc: "지루함과 스트레스로 인해 의미 없이 몸을 흔드는 '정형 행동'을 보여요.",
-      detail: "북극곰이 벽을 보고 계속 머리를 흔들거나, 코끼리가 제자리에서 발을 구르는 것은 마음이 아프다는 증거예요."
-    },
-    {
-      id: 'c3',
-      icon: <ThumbsDown className="text-red-500" />,
-      title: "인간 중심의 이기심",
-      desc: "동물을 가두는 것은 결국 인간의 즐거움과 돈을 벌기 위한 목적이 커요.",
-      detail: "동물이 행복해서가 아니라 사람이 보기 편하게 꾸며진 환경은 진짜 자연이라고 할 수 없어요."
-    }
-  ];
-
-  // 뉴스/사례 카드 (추가됨)
-  const newsCards = [
-    {
-      title: "서커스에서 구조된 코끼리 이야기",
-      content: "평생 사슬에 묶여 공연하던 코끼리가 동물 보호소로 옮겨진 뒤 처음으로 모래 목욕을 하며 행복해하는 모습이 화제가 되었어요.",
-      question: "공연을 하는 동물원과 보호만 하는 동물원은 무엇이 다를까요?"
-    },
-    {
-      title: "철창 없는 '사파리'형 동물원",
-      content: "최근에는 사람이 차에 타고 동물이 자유롭게 돌아다니는 공간을 구경하는 방식이 늘고 있어요.",
-      question: "이런 방식은 동물의 스트레스를 정말 줄여줄 수 있을까요?"
-    },
-    {
-      title: "멸종 위기종 '황새'의 귀환",
-      content: "동물원에서 태어나 훈련을 받은 황새들이 실제 자연으로 방사되어 스스로 둥지를 틀고 새끼를 낳았어요.",
-      question: "동물원이 없었다면 황새들은 어떻게 되었을까요?"
-    }
-  ];
-
-  // 생각 더하기 (추가됨)
-  const deepThoughts = [
-    { tag: "윤리", text: "동물을 가두고 입장료를 받는 것은 정당한가요?" },
-    { tag: "미래", text: "미래에는 홀로그램이나 VR로 동물을 관찰하면 어떨까요?" },
-    { tag: "공존", text: "동물원을 없앤다면 야생 동물을 어디서 보호해야 할까요?" },
-    { tag: "책임", text: "동물원이 문을 닫으면 그 안의 동물들은 어디로 가야 할까요?" }
-  ];
-
-  // 해결 방안 (보강됨)
-  const solutions = [
-    { title: "생태 동물원 전환", desc: "시멘트 바닥 대신 흙과 풀을 깔고, 동물의 서식지와 똑같이 꾸며주기" },
-    { title: "동물 행동 풍부화", desc: "먹이를 숨겨두거나 장난감을 주어 동물이 지루하지 않게 하기" },
-    { title: "야생 동물 재활 센터", desc: "구경 목적이 아닌, 다친 동물을 치료하고 방사하는 역할에 집중하기" },
-    { title: "디지털 동물원", desc: "스크린이나 가상 현실을 통해 동물의 습성을 배우고 실제 동물은 자연에 두기" }
-  ];
-
-  return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-900">
-      <div className="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
-        
-        {/* Header */}
-        <header className="bg-gradient-to-r from-emerald-600 to-teal-600 p-8 text-white text-center">
-          <span className="inline-block bg-white/20 px-3 py-1 rounded-full text-xs font-bold mb-3">4학년 국어·사회 토론 통합 수업</span>
-          <h1 className="text-3xl md:text-4xl font-bold flex justify-center items-center gap-3">
-            🦒 동물원: 보호인가, 감옥인가?
-          </h1>
-          <p className="mt-3 opacity-90 text-lg">우리가 몰랐던 동물원 이야기와 깊이 있는 토론</p>
+    <div class="max-w-5xl mx-auto my-8 bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-200">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-emerald-700 to-teal-800 p-10 text-white text-center">
+            <div class="inline-block bg-white/20 px-4 py-1 rounded-full text-xs font-bold mb-4">초등 4학년 사회·국어 토론 심화 자료</div>
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-4">🦒 동물원, 더 탄탄한 근거로 토론해요</h1>
+            <p class="text-emerald-100 text-lg md:text-xl font-medium">찬성·반대 핵심 근거부터 현실적인 비용과 방류 문제까지</p>
         </header>
 
-        {/* Navigation Tabs */}
-        <nav className="flex flex-wrap border-b border-slate-200 bg-white sticky top-0 z-20">
-          {[
-            { id: 'intro', label: '수업 열기', color: 'emerald' },
-            { id: 'debate', label: '찬반 의견', color: 'blue' },
-            { id: 'explore', label: '심화 탐구', color: 'indigo' },
-            { id: 'solution', label: '대안 토의', color: 'orange' }
-          ].map(tab => (
-            <button 
-              key={tab.id}
-              onClick={() => { setActiveTab(tab.id); setSelectedItem(null); }}
-              className={`flex-1 min-w-[100px] py-4 text-sm md:text-base font-bold transition-all ${
-                activeTab === tab.id 
-                ? `text-${tab.color}-600 border-b-4 border-${tab.color}-600 bg-${tab.color}-50` 
-                : 'text-slate-500 hover:bg-slate-50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <!-- Navigation -->
+        <nav class="flex flex-wrap border-b bg-white sticky top-0 z-30 shadow-sm">
+            <button onclick="showTab('intro')" class="nav-tab flex-1 py-4 px-2 font-bold text-slate-500 border-b-4 border-transparent hover:bg-slate-50 transition-all active-tab" id="tab-intro">시작하기</button>
+            <button onclick="showTab('evidence')" class="nav-tab flex-1 py-4 px-2 font-bold text-slate-500 border-b-4 border-transparent hover:bg-slate-50 transition-all" id="tab-evidence">근거 창고</button>
+            <button onclick="showTab('money')" class="nav-tab flex-1 py-4 px-2 font-bold text-slate-500 border-b-4 border-transparent hover:bg-slate-50 transition-all" id="tab-money">돈과 현실</button>
+            <button onclick="showTab('survival')" class="nav-tab flex-1 py-4 px-2 font-bold text-slate-500 border-b-4 border-transparent hover:bg-slate-50 transition-all" id="tab-survival">방사 딜레마</button>
+            <button onclick="showTab('future')" class="nav-tab flex-1 py-4 px-2 font-bold text-slate-500 border-b-4 border-transparent hover:bg-slate-50 transition-all" id="tab-future">보호의 미래</button>
         </nav>
 
-        {/* Content Area */}
-        <main className="p-6 md:p-10">
-          
-          {/* Intro Tab */}
-          {activeTab === 'intro' && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="flex flex-col md:flex-row gap-8 items-center">
-                <div className="flex-1 space-y-4">
-                  <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <MessageSquare className="text-emerald-500" /> 오늘 우리는 무엇을 배울까요?
-                  </h2>
-                  <p className="text-lg text-slate-600 leading-relaxed">
-                    전 세계에는 수만 개의 동물원이 있습니다. 어떤 사람들은 동물원이 멸종 위기 동물을 살린다고 말하고, 어떤 사람들은 동물을 괴롭히는 곳이라고 말해요. <br/>
-                    <span className="font-bold text-emerald-600 italic">여러분의 생각은 어떤가요?</span>
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">#동물권</span>
-                    <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">#생명존중</span>
-                    <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">#환경보호</span>
-                  </div>
+        <!-- Main Content -->
+        <main class="p-6 md:p-12">
+            
+            <!-- Tab: Intro -->
+            <section id="intro" class="tab-content active animate-fade space-y-8">
+                <div class="bg-emerald-50 p-8 rounded-3xl border-l-8 border-emerald-500">
+                    <h2 class="text-2xl font-bold text-emerald-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="help-circle"></i> "토론의 완성은 정확한 근거입니다"
+                    </h2>
+                    <p class="text-lg text-slate-700 leading-relaxed">
+                        상대방을 설득하기 위해서는 "내 생각은 이래"라고 말하기보다 <strong>"이런 조사 결과와 사실이 있어"</strong>라고 말하는 것이 중요해요. <br>
+                        더 깊어진 근거 자료들을 읽고, 어떤 자료가 나의 주장을 가장 잘 도와줄 수 있을지 골라봅시다.
+                    </p>
                 </div>
-                <div className="w-full md:w-64 h-48 bg-emerald-100 rounded-2xl flex items-center justify-center text-5xl border-2 border-emerald-200">
-                  🦁🐘🦒
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
-                  <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-3">
-                    <FileText size={20} />
-                  </div>
-                  <h3 className="font-bold mb-2">1단계: 자료 조사</h3>
-                  <p className="text-sm text-slate-500">찬성과 반대 의견의 핵심 근거를 꼼꼼히 읽어보아요.</p>
-                </div>
-                <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
-                  <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-3">
-                    <Search size={20} />
-                  </div>
-                  <h3 className="font-bold mb-2">2단계: 사례 확인</h3>
-                  <p className="text-sm text-slate-500">실제 뉴스 사례를 통해 동물원의 현실을 살펴보아요.</p>
-                </div>
-                <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
-                  <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mb-3">
-                    <Lightbulb size={20} />
-                  </div>
-                  <h3 className="font-bold mb-2">3단계: 대안 토의</h3>
-                  <p className="text-sm text-slate-500">더 나은 미래를 위해 어떤 노력이 필요한지 이야기해요.</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Debate Tab */}
-          {activeTab === 'debate' && (
-            <div className="space-y-8 animate-in fade-in duration-500">
-              <div className="grid md:grid-cols-2 gap-8">
-                {/* PRO Section */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between px-2">
-                    <h3 className="text-xl font-bold text-blue-700 flex items-center gap-2">
-                      <ThumbsUp /> 찬성 (필요해요)
-                    </h3>
-                  </div>
-                  {proArguments.map((arg) => (
-                    <button 
-                      key={arg.id}
-                      className={`w-full text-left p-5 rounded-2xl border-2 transition-all group ${
-                        selectedItem?.id === arg.id ? 'border-blue-500 bg-blue-50' : 'border-slate-100 bg-slate-50 hover:border-blue-200'
-                      }`}
-                      onClick={() => setSelectedItem(arg)}
-                    >
-                      <div className="flex gap-4">
-                        <div className="bg-white p-2 rounded-xl shadow-sm h-fit">{arg.icon}</div>
-                        <div>
-                          <h4 className="font-bold text-slate-800">{arg.title}</h4>
-                          <p className="text-sm text-slate-600 mt-1 line-clamp-2">{arg.desc}</p>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                {/* CON Section */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between px-2">
-                    <h3 className="text-xl font-bold text-red-700 flex items-center gap-2">
-                      <ThumbsDown /> 반대 (반대해요)
-                    </h3>
-                  </div>
-                  {conArguments.map((arg) => (
-                    <button 
-                      key={arg.id}
-                      className={`w-full text-left p-5 rounded-2xl border-2 transition-all group ${
-                        selectedItem?.id === arg.id ? 'border-red-500 bg-red-50' : 'border-slate-100 bg-slate-50 hover:border-red-200'
-                      }`}
-                      onClick={() => setSelectedItem(arg)}
-                    >
-                      <div className="flex gap-4">
-                        <div className="bg-white p-2 rounded-xl shadow-sm h-fit">{arg.icon}</div>
-                        <div>
-                          <h4 className="font-bold text-slate-800">{arg.title}</h4>
-                          <p className="text-sm text-slate-600 mt-1 line-clamp-2">{arg.desc}</p>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Selected Item Detail */}
-              {selectedItem && (
-                <div className="bg-slate-800 text-white p-6 rounded-2xl shadow-xl animate-in zoom-in-95 duration-300">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex items-center gap-2">
-                      <span className="bg-white/20 px-3 py-1 rounded text-xs font-bold uppercase tracking-wider">상세 근거</span>
-                      <h4 className="text-xl font-bold">{selectedItem.title}</h4>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-2xl">
+                        <h3 class="font-bold text-blue-800 mb-2">📌 찬성 측 핵심 전략</h3>
+                        <p class="text-sm text-blue-700">인간의 이기심이 아니라, '동물 보호'와 '미래 세대 교육'이라는 가치를 강조하세요.</p>
                     </div>
-                    <button onClick={() => setSelectedItem(null)} className="hover:rotate-90 transition-transform">✕</button>
-                  </div>
-                  <p className="text-slate-300 leading-relaxed text-lg italic">"{selectedItem.detail}"</p>
+                    <div class="bg-red-50 p-6 rounded-2xl">
+                        <h3 class="font-bold text-red-800 mb-2">📌 반대 측 핵심 전략</h3>
+                        <p class="text-sm text-red-700">동물이 느끼는 '고통'과 '자유'라는 권리, 그리고 동물원 환경의 '인위성'을 강조하세요.</p>
+                    </div>
                 </div>
-              )}
-            </div>
-          )}
+            </section>
 
-          {/* Explore Tab (NEW) */}
-          {activeTab === 'explore' && (
-            <div className="space-y-10 animate-in fade-in duration-500">
-              {/* News Cards */}
-              <section>
-                <h3 className="text-xl font-bold text-indigo-800 mb-6 flex items-center gap-2">
-                  <Newspaper /> 실제 사례 카드
-                </h3>
-                <div className="grid md:grid-cols-3 gap-6">
-                  {newsCards.map((card, i) => (
-                    <div key={i} className="bg-white border-t-4 border-indigo-500 rounded-xl shadow-sm p-5 hover:shadow-md transition">
-                      <h4 className="font-bold text-indigo-900 mb-3">{card.title}</h4>
-                      <p className="text-sm text-slate-600 mb-4 h-24 overflow-y-auto">{card.content}</p>
-                      <div className="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
-                        <p className="text-xs font-bold text-indigo-700 flex items-center gap-1 mb-1">
-                          <HelpCircle size={14} /> 토의해봅시다!
+            <!-- Tab: Evidence (NEW) -->
+            <section id="evidence" class="tab-content animate-fade space-y-10">
+                <div class="grid md:grid-cols-2 gap-10">
+                    <!-- PRO Detailed Evidence -->
+                    <div class="space-y-6">
+                        <h3 class="text-2xl font-bold text-blue-700 flex items-center gap-2 mb-4">
+                            <i data-lucide="check-circle"></i> 찬성 측 보조 자료
+                        </h3>
+                        
+                        <div class="pro-card bg-white p-5 rounded-xl shadow-sm space-y-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-xs">근거 1</span> 종 복원 성공 사례</h4>
+                            <p class="text-sm text-slate-600">우리나라의 '황새', '따오기', '산양'은 동물원의 인공 번식 기술이 없었다면 멸종되었을 것입니다. 동물원은 사라져가는 생명을 다시 자연으로 돌려보내는 유일한 <strong>'종 보존소'</strong>입니다.</p>
+                        </div>
+
+                        <div class="pro-card bg-white p-5 rounded-xl shadow-sm space-y-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-xs">근거 2</span> 환경 교육의 효과</h4>
+                            <p class="text-sm text-slate-600">동물을 화면으로만 본 아이보다 직접 관찰한 아이들이 나중에 환경 보호 단체에 기부하거나 봉사할 확률이 <strong>3배 이상 높다</strong>는 연구 결과가 있습니다.</p>
+                        </div>
+
+                        <div class="pro-card bg-white p-5 rounded-xl shadow-sm space-y-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-xs">근거 3</span> 야생 동물 구조 기지</h4>
+                            <p class="text-sm text-slate-600">매년 수천 마리의 야생 동물이 도심에서 다치거나 로드킬을 당합니다. 이때 가장 전문적으로 치료하고 재활을 돕는 곳은 동물원의 전문 수의사들과 시설입니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- CON Detailed Evidence -->
+                    <div class="space-y-6">
+                        <h3 class="text-2xl font-bold text-red-700 flex items-center gap-2 mb-4">
+                            <i data-lucide="x-circle"></i> 반대 측 보조 자료
+                        </h3>
+
+                        <div class="con-card bg-white p-5 rounded-xl shadow-sm space-y-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-xs">근거 1</span> 신체적 건강 위협</h4>
+                            <p class="text-sm text-slate-600">동물원의 코끼리는 야생 코끼리보다 수명이 <strong>절반 이하</strong>인 경우가 많습니다. 딱딱한 시멘트 바닥에서 생활하며 발 관절염에 걸리거나 비만에 시달리기 때문입니다.</p>
+                        </div>
+
+                        <div class="con-card bg-white p-5 rounded-xl shadow-sm space-y-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-xs">근거 2</span> 정형 행동(정신병)</h4>
+                            <p class="text-sm text-slate-600">좁은 공간에 갇힌 동물들은 스트레스로 인해 자신의 몸을 물어뜯거나 의미 없이 고개를 흔드는 '정형 행동'을 보입니다. 이는 동물원이 동물의 정신 건강에 매우 해롭다는 증거입니다.</p>
+                        </div>
+
+                        <div class="con-card bg-white p-5 rounded-xl shadow-sm space-y-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-xs">근거 3</span> 가짜 교육의 위험성</h4>
+                            <p class="text-sm text-slate-600">동물원에서 동물을 보는 것은 '자연'을 배우는 것이 아니라 <strong>'인간이 동물을 지배하는 모습'</strong>을 배우는 것입니다. 이는 동물을 장난감처럼 여기는 잘못된 생각을 심어줄 수 있습니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Money -->
+            <section id="money" class="tab-content animate-fade space-y-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">💰 동물원 운영: 보이지 않는 비용</h2>
+                    <p class="text-slate-500 font-medium">단순한 입장료 이상의 막대한 예산이 들어갑니다.</p>
+                </div>
+                
+                <div class="bg-blue-50 p-8 rounded-3xl border border-blue-100 mb-8">
+                    <h4 class="font-bold text-blue-900 mb-4 flex items-center gap-2"><i data-lucide="bar-chart-3"></i> 동물원 유지비는 어디에 쓰일까요?</h4>
+                    <ul class="grid md:grid-cols-2 gap-4 text-sm text-blue-800">
+                        <li class="flex items-center gap-2">✅ <strong>식비:</strong> 사자 한 마리당 연간 약 2,000만 원</li>
+                        <li class="flex items-center gap-2">✅ <strong>인건비:</strong> 24시간 돌보는 사육사, 수의사 급여</li>
+                        <li class="flex items-center gap-2">✅ <strong>청결:</strong> 전염병 예방을 위한 방역과 배설물 처리</li>
+                        <li class="flex items-center gap-2">✅ <strong>시설:</strong> 노후화된 우리 수리 및 환경 풍부화 장비</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-800 text-white p-8 rounded-3xl">
+                    <h4 class="text-xl font-bold mb-4 flex items-center gap-2 text-yellow-400 font-black italic">! 심화 토론 POINT</h4>
+                    <p class="text-slate-300 leading-relaxed mb-4">
+                        "만약 동물원을 없앤다면, 그동안 동물원 운영에 쓰였던 <strong>막대한 세금</strong>을 야생 동물의 서식지(숲, 강)를 보호하는 데 쓰는 것이 더 효과적일까요? 아니면 당장 갈 곳 없는 동물들을 위해 계속 돈을 써야 할까요?"
+                    </p>
+                </div>
+            </section>
+
+            <!-- Tab: Survival -->
+            <section id="survival" class="tab-content animate-fade space-y-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">🦌 방사 딜레마: 자유는 공짜가 아니다</h2>
+                    <p class="text-slate-500 font-medium">동물을 풀어주면 행복할 것이라는 믿음의 위험성</p>
+                </div>
+
+                <div class="bg-amber-50 border-2 border-amber-200 p-8 rounded-3xl">
+                    <h4 class="text-xl font-bold text-amber-900 mb-4 flex items-center gap-2"><i data-lucide="info"></i> 짚고 넘어가기: '방치'와 '방사'의 차이</h4>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm">
+                            <h5 class="font-bold text-slate-800 mb-2">야생 방사(Reintroduction)</h5>
+                            <p class="text-xs text-slate-600">철저한 훈련을 거쳐 자연으로 돌려보내는 것. 성공 확률이 낮고 수년의 시간이 걸림.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm">
+                            <h5 class="font-bold text-slate-800 mb-2">그냥 풀어주기(Abandonment)</h5>
+                            <p class="text-xs text-slate-600">준비 없이 문을 열어주는 것. 사실상 동물을 죽음에 이르게 하는 무책임한 행동.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mt-8">
+                    <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl">
+                        <h4 class="font-bold mb-3 flex items-center gap-2 text-rose-600"><i data-lucide="skull"></i> 방사의 현실적인 문제</h4>
+                        <ul class="text-sm space-y-3 text-slate-600">
+                            <li>• <strong>근친교배 문제:</strong> 좁은 집단에서 태어난 동물은 유전적으로 약해 야생 질병에 취약합니다.</li>
+                            <li>• <strong>인간 의존성:</strong> 사람을 무서워하지 않게 된 곰이나 호랑이는 마을로 내려와 큰 사고를 일으킵니다.</li>
+                            <li>• <strong>영역 다툼:</strong> 이미 야생 동물이 살고 있는 곳에 방사하면, 영역 싸움에서 밀려 죽게 됩니다.</li>
+                        </ul>
+                    </div>
+                    <div class="p-6 bg-indigo-50 border border-indigo-100 rounded-2xl">
+                        <h4 class="font-bold mb-3 flex items-center gap-2 text-indigo-700"><i data-lucide="lightbulb"></i> 해결을 위한 생각</h4>
+                        <p class="text-sm text-indigo-800 leading-relaxed">
+                            "동물원을 당장 없애기보다, 더 이상 새로운 야생 동물을 잡아오지 않고 지금 있는 동물들이 생을 마감할 때까지 <strong>'요양원'</strong>처럼 운영하는 것은 어떨까요?"
                         </p>
-                        <p className="text-xs text-indigo-900 font-medium">{card.question}</p>
-                      </div>
                     </div>
-                  ))}
                 </div>
-              </section>
+            </section>
 
-              {/* Deep Thoughts */}
-              <section className="bg-slate-100 p-8 rounded-3xl">
-                <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                  <Heart className="text-rose-500" /> 토론을 풍성하게 하는 질문들
-                </h3>
-                <div className="grid md:grid-cols-2 gap-4">
-                  {deepThoughts.map((thought, i) => (
-                    <div key={i} className="bg-white p-4 rounded-xl flex items-center gap-4 border border-slate-200">
-                      <span className="bg-slate-200 text-slate-600 text-[10px] font-black px-2 py-1 rounded-md uppercase min-w-[50px] text-center">
-                        {thought.tag}
-                      </span>
-                      <p className="text-slate-700 font-medium">{thought.text}</p>
+            <!-- Tab: Future -->
+            <section id="future" class="tab-content animate-fade space-y-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">✨ 우리가 바라는 미래의 동물 보호</h2>
+                    <p class="text-slate-500 font-medium">동물원 이후의 시대를 준비해요.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="p-8 bg-white border-2 border-emerald-100 rounded-3xl hover:shadow-xl transition-all">
+                        <h4 class="text-xl font-bold text-emerald-700 mb-4 flex items-center gap-2"><i data-lucide="trees"></i> 서식지 보호(In-situ)</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            동물을 데려오는 대신, 그들이 사는 정글이나 바다를 '보호구역'으로 지정하고 인간이 들어가지 못하게 막는 것이 가장 큰 선물입니다.
+                        </p>
                     </div>
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
-
-          {/* Solution Tab */}
-          {activeTab === 'solution' && (
-            <div className="space-y-8 animate-in fade-in duration-500">
-              <div className="bg-orange-50 border-2 border-orange-200 p-8 rounded-3xl text-center">
-                <h3 className="text-2xl font-bold text-orange-800 mb-3">
-                  "우리는 어떤 동물원을 꿈꾸나요?"
-                </h3>
-                <p className="text-orange-700 max-w-2xl mx-auto">
-                  찬성과 반대라는 이분법적 사고에서 벗어나, 생명을 존중하면서도 우리가 배울 수 있는 건강한 대안을 함께 고민해 봅시다.
-                </p>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                {solutions.map((sol, index) => (
-                  <div key={index} className="flex gap-4 p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:bg-slate-50 transition">
-                    <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex-shrink-0 flex items-center justify-center font-black text-xl">
-                      {index + 1}
+                    <div class="p-8 bg-white border-2 border-purple-100 rounded-3xl hover:shadow-xl transition-all">
+                        <h4 class="text-xl font-bold text-purple-700 mb-4 flex items-center gap-2"><i data-lucide="glasses"></i> 4D 디지털 생태관</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            살아있는 동물 대신 냄새, 소리, 진동까지 전달하는 VR 기술로 동물의 생활을 체험합니다. 동물의 고통 없이 더 많은 지식을 얻을 수 있습니다.
+                        </p>
                     </div>
-                    <div>
-                      <h4 className="text-lg font-bold text-slate-800 mb-1">{sol.title}</h4>
-                      <p className="text-slate-600 text-sm leading-relaxed">{sol.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                </div>
 
-              {/* Discussion Tip */}
-              <div className="bg-indigo-900 text-white p-8 rounded-3xl relative overflow-hidden">
-                <div className="absolute right-[-20px] bottom-[-20px] opacity-10 rotate-12">
-                  <Lightbulb size={200} />
+                <div class="bg-emerald-900 text-white p-10 rounded-[3rem] mt-12 text-center relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h4 class="text-2xl font-bold mb-6">최종 토의: "여러분의 선택은?"</h4>
+                        <div class="flex flex-col md:flex-row gap-6 justify-center">
+                            <div class="bg-white/10 p-5 rounded-2xl backdrop-blur-sm flex-1">
+                                <p class="text-emerald-300 font-bold mb-2">선택 A</p>
+                                <p class="text-sm">완벽한 생태 환경을 갖춘 소수의 '전문 보호소'만 남긴다.</p>
+                            </div>
+                            <div class="bg-white/10 p-5 rounded-2xl backdrop-blur-sm flex-1">
+                                <p class="text-emerald-300 font-bold mb-2">선택 B</p>
+                                <p class="text-sm">동물원을 모두 폐쇄하고 그 예산을 모두 '야생 서식지 복원'에 쓴다.</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div className="relative z-10">
-                  <h4 className="text-xl font-bold mb-4 flex items-center gap-2 text-indigo-300">
-                    <Info /> 토론 마무리 가이드
-                  </h4>
-                  <ul className="space-y-3">
-                    <li className="flex gap-3 text-indigo-100 italic">
-                      <ArrowRight size={18} className="mt-1 flex-shrink-0" />
-                      "상대방의 의견 중에서 내가 미처 생각하지 못했던 부분은 무엇인가요?"
-                    </li>
-                    <li className="flex gap-3 text-indigo-100 italic">
-                      <ArrowRight size={18} className="mt-1 flex-shrink-0" />
-                      "동물원이 사라진다면 우리가 동물을 직접 보호하기 위해 할 수 있는 일은 무엇일까요?"
-                    </li>
-                    <li className="flex gap-3 text-indigo-100 italic">
-                      <ArrowRight size={18} className="mt-1 flex-shrink-0" />
-                      "오늘 토론을 통해 새롭게 알게 된 사실이나 느낀 점을 한 문장으로 정리해 봅시다."
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
+            </section>
         </main>
 
-        {/* Vocabulary Footer (NEW) */}
-        <div className="bg-slate-50 px-8 py-6 border-t border-slate-200">
-          <h5 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-             <BookOpen size={14} /> 4학년 필수 용어 사전
-          </h5>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <p className="text-xs text-slate-500"><strong className="text-slate-700">멸종 위기종:</strong> 개체 수가 줄어들어 사라질 위험에 처한 생물 종류</p>
-            <p className="text-xs text-slate-500"><strong className="text-slate-700">생태계:</strong> 생물과 환경이 서로 관계를 맺으며 살아가는 체계</p>
-            <p className="text-xs text-slate-500"><strong className="text-slate-700">정형 행동:</strong> 스트레스로 인해 목적 없이 반복적으로 하는 이상 행동</p>
-            <p className="text-xs text-slate-500"><strong className="text-slate-700">생물 다양성:</strong> 지구상에 존재하는 생명체의 다양한 정도</p>
-          </div>
-        </div>
-
-        {/* Footer Info */}
-        <footer className="bg-white p-4 text-center border-t border-slate-100">
-          <p className="text-xs text-slate-400 font-medium italic">
-            "동물을 사랑하는 마음은 그들을 올바르게 이해하는 것에서 시작됩니다." | 3년 차 선생님의 멋진 수업을 응원합니다! 🍎
-          </p>
+        <!-- Footer -->
+        <footer class="bg-slate-100 p-8 border-t border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-slate-500 italic">"좋은 토론은 상대방의 근거 속에서 배울 점을 찾는 과정입니다."</p>
+                <div class="flex gap-4">
+                    <span class="text-xs font-bold text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-200">4학년 1학기 국어 7단원 연계</span>
+                    <span class="text-xs font-bold text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-200">4학년 2학기 사회 2단원 연계</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-300 mt-6 text-center">선생님의 성공적인 수업을 응원합니다! 🍎</p>
         </footer>
-      </div>
-
-      <style>
-        {`
-          @keyframes fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-          }
-          @keyframes slide-in-from-bottom {
-            from { transform: translateY(20px); }
-            to { transform: translateY(0); }
-          }
-          .animate-in {
-            animation-fill-mode: forwards;
-          }
-          .fade-in {
-            animation-name: fade-in;
-          }
-          .slide-in-from-bottom-4 {
-            animation-name: slide-in-from-bottom;
-          }
-          .duration-500 {
-            animation-duration: 500ms;
-          }
-          .zoom-in-95 {
-            animation: zoom-in 0.3s ease-out;
-          }
-          @keyframes zoom-in {
-            from { transform: scale(0.95); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-          }
-        `}
-      </style>
     </div>
-  );
-};
 
-export default App;
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Tab Logic
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            // Reset all tab buttons
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('text-emerald-600', 'border-emerald-600', 'bg-emerald-50', 'active-tab');
+                tab.classList.add('text-slate-500', 'border-transparent');
+            });
+
+            // Show current tab
+            document.getElementById(tabId).classList.add('active');
+            // Style active button
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.add('text-emerald-600', 'border-emerald-600', 'bg-emerald-50', 'active-tab');
+            activeBtn.classList.remove('text-slate-500', 'border-transparent');
+            
+            // Re-render icons
+            lucide.createIcons();
+            
+            // Scroll to top of content
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Initial setup
+        showTab('intro');
+    </script>
+</body>
+</html>
